@@ -61,3 +61,14 @@ def test_validation_and_missing_id(client):
     assert client.get("/expenses/not-an-id").status_code == 400
     assert client.get("/expenses/999").status_code == 404
     assert client.post("/expenses", json=expense_payload(amount=-1)).status_code == 400
+
+
+def test_expense_routes_log_operations(client, caplog):
+    with caplog.at_level("INFO", logger="app.routes.expense_routes"):
+        response = client.post("/expenses", json=expense_payload())
+        assert response.status_code == 201
+        assert client.get("/expenses/1").status_code == 200
+
+    messages = [record.getMessage() for record in caplog.records]
+    assert "Created expense id=1" in messages
+    assert "Retrieved expense id=1" in messages

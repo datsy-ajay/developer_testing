@@ -8,6 +8,12 @@ logger = logging.getLogger(__name__)
 
 def _database_path(): return current_app.config.get("DATABASE_PATH")
 
+@expense_bp.after_request
+def print_response(response):
+    body = "<streamed>" if response.direct_passthrough else response.get_data(as_text=True).strip()
+    print(f"Response received: {request.method} {request.path} -> {response.status_code} {body}", flush=True)
+    return response
+
 @expense_bp.errorhandler(ValidationError)
 def handle_validation_error(error):
     logger.warning("Expense request validation failed: %s", error)

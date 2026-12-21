@@ -1,0 +1,10 @@
+# Local environment and secrets
+.env
+
+# Local SQLite database
+*.db
+
+# Python cache and test artifacts
+__pycache__/
+.pytest_cache/
+*.py[cod]

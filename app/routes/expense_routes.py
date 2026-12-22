@@ -11,7 +11,13 @@ def _database_path(): return current_app.config.get("DATABASE_PATH")
 @expense_bp.after_request
 def print_response(response):
     body = "<streamed>" if response.direct_passthrough else response.get_data(as_text=True).strip()
-    print(f"Response received: {request.method} {request.path} -> {response.status_code} {body}", flush=True)
+    logger.info(
+        "Response received: %s %s -> %s %s",
+        request.method,
+        request.path,
+        response.status_code,
+        body,
+    )
     return response
 
 @expense_bp.errorhandler(ValidationError)

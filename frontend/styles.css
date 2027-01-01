@@ -59,3 +59,24 @@ html[data-theme="dark"] .confirm-actions .confirm-cancel { background:#334155; b
 .content table td.empty { text-align:center; color:#facc15; }
 .content table .text-button { color:#facc15; }
 .content table .text-button:hover { color:#ffffff; }
+.footer { background:#1d4ed8; color:#f4f8ef; padding:24px 20px; margin-top:60px; border-top:1px solid #facc15; text-align:center; }
+.footer-content { width:min(1120px,calc(100% - 40px)); margin:0 auto; display:flex; justify-content:space-between; align-items:center; gap:20px; flex-wrap:wrap; }
+.footer p { margin:0; font-size:.9rem; }
+.footer-help-btn { color:#f4f8ef; background:transparent; border:1px solid #facc15; padding:8px 14px; min-height:auto; font-size:.9rem; }
+.footer-help-btn:hover { background:#facc15; color:#1e3a8a; }
+html[data-theme="dark"] .footer { background:#0d3a9f; border-top-color:#fde68a; }
+html[data-theme="dark"] .footer p { color:#fef9c3; }
+html[data-theme="dark"] .footer-help-btn { color:#fef9c3; border-color:#fde68a; }
+html[data-theme="dark"] .footer-help-btn:hover { background:#fde68a; color:#0d3a9f; }
+.help-modal { max-height:calc(100vh - 80px); overflow-y:auto; }
+.faq-container { margin:20px 0; display:grid; gap:20px; }
+.faq-item { padding:16px; border-radius:12px; background:#f8fbff; border:1px solid #e0e7ff; }
+html[data-theme="dark"] .faq-item { background:#1a2744; border-color:#334155; color:#cbd5e1; }
+.faq-item h3 { margin:0 0 10px; color:#1d4ed8; font-size:1.1rem; }
+html[data-theme="dark"] .faq-item h3 { color:#60a5fa; }
+.faq-item p { margin:0; line-height:1.6; font-size:.95rem; }
+.help-email { color:#1d4ed8; text-decoration:none; font-weight:600; }
+.help-email:hover { text-decoration:underline; }
+html[data-theme="dark"] .help-email { color:#60a5fa; }
+html:not([data-theme="dark"]) .help-modal { background:#ffffff; }
+html[data-theme="dark"] .help-modal { background:#1e293b; color:#f1f5f9; }

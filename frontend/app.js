@@ -110,6 +110,9 @@ document.addEventListener("click", async (event) => {
     $("#status").textContent = error.message;
   }
 }, true);$("#open-add").onclick = openCreateModal; $("#cancel-modal").onclick = () => { $("#modal").hidden = true; };
+$("#help-button").onclick = () => { $("#help-modal").hidden = false; };
+$("#close-help").onclick = () => { $("#help-modal").hidden = true; };
+$("#close-help-button").onclick = () => { $("#help-modal").hidden = true; };
 ["#title-filter", "#person-filter", "#category-filter", "#start-date", "#end-date", "#sort-filter"].forEach((selector) => $(selector).addEventListener("input", render));
 $("#clear-filters").onclick = () => { ["#title-filter", "#person-filter", "#category-filter", "#start-date", "#end-date"].forEach((selector) => $(selector).value = ""); $("#sort-filter").value = "date-desc"; render(); };
 $("#expense-table-body").onclick = async (event) => { const button = event.target.closest("button"); if (!button) return; const id = button.dataset.expenseId; if (button.classList.contains("edit-expense")) openEditModal(id); if (button.classList.contains("details-expense")) $("#details-" + id).hidden = !$("#details-" + id).hidden; if (button.classList.contains("delete-expense") && confirm("Delete this expense? This cannot be undone.")) { await api(`/expenses/${id}`, { method: "DELETE" }); await loadData(); } };

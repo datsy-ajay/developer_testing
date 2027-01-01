@@ -28,7 +28,7 @@
     <section class="summary-grid" aria-label="Expense summary">
       <article class="summary-card summary-card-accent"><span>Total amount</span><strong id="total-amount">$0.00</strong><small>All recorded expenses</small></article>
       <article class="summary-card"><span>This month</span><strong id="monthly-total">$0.00</strong><small id="month-label">Current month</small></article>
-      <article class="summary-card"><span>Today</span><strong id="today-total">$0.00</strong><small>Today’s spending</small></article>
+      <article class="summary-card"><span>Today</span><strong id="today-total">$0.00</strong><small>Today's spending</small></article>
       <article class="summary-card"><span>Visible expenses</span><strong id="expense-count">0</strong><small id="people-count">0 people</small></article>
     </section>
 
@@ -67,6 +67,51 @@
       </div>
     </section>
   </main>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <p>&copy; 2025 Datsy Expense Tracker. All rights reserved.</p>
+      <button class="button button-quiet footer-help-btn" id="help-button" type="button">Help & FAQ</button>
+    </div>
+  </footer>
+
+  <div class="modal-backdrop" id="help-modal" hidden>
+    <form class="modal help-modal" id="help-form">
+      <div class="modal-heading">
+        <h2 id="help-title">Help & Frequently Asked Questions</h2>
+        <button class="icon-button" type="button" id="close-help" aria-label="Close help dialog">&times;</button>
+      </div>
+      <div class="faq-container">
+        <div class="faq-item">
+          <h3>How do I add a new expense?</h3>
+          <p>Click the "Add expense" button in the top right corner to open the expense form. Fill in the details (title, amount, category, person, date, and optional description) and click "Save expense".</p>
+        </div>
+        <div class="faq-item">
+          <h3>Can I edit an existing expense?</h3>
+          <p>Yes! Click the "Edit" button in the Actions column of any expense in the table. Update the information as needed and save your changes.</p>
+        </div>
+        <div class="faq-item">
+          <h3>How do I filter expenses?</h3>
+          <p>Use the toolbar filters to search by title, person, category, or date range. You can also sort expenses by date, amount, or person using the sort dropdown.</p>
+        </div>
+        <div class="faq-item">
+          <h3>What do the summary cards show?</h3>
+          <p>The summary cards display your total spending, this month's total, today's spending, and the number of visible expenses and people involved.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Can I change the theme?</h3>
+          <p>Yes! Click the theme toggle button in the top right corner to switch between light and dark modes. Your preference will be saved automatically.</p>
+        </div>
+        <div class="faq-item">
+          <h3>How do I contact support?</h3>
+          <p>For assistance or questions, please reach out to us at <a href="mailto:noreply@ajay.com" class="help-email">noreply@ajay.com</a>. We're here to help!</p>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="button button-primary" type="button" id="close-help-button">Close</button>
+      </div>
+    </form>
+  </div>
 
   <div class="modal-backdrop" id="modal" hidden>
     <form class="modal" id="expense-form">

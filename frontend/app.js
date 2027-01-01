@@ -131,15 +131,15 @@ function applyTheme(theme) {
       html[data-theme="light"] .content .panel:has(table),
       html[data-theme="light"] .content .table-container,
       html[data-theme="light"] .content .expenses-panel {
-        background: #dbeee0;
-        border-color: #82b894;
+        background: #dbeafe;
+        border-color: #93c5fd;
       }
       html[data-theme="light"] .content table,
       html[data-theme="light"] .content table thead th,
       html[data-theme="light"] .content table td,
       html[data-theme="light"] .content table tbody tr:nth-child(even) td,
       html[data-theme="light"] .content table tbody tr:hover td {
-        background: #18ad4c;
+        background: #fde68a;
       }
 
       html[data-theme="dark"] .content .panel:has(table),
@@ -151,17 +151,17 @@ function applyTheme(theme) {
     document.head.appendChild(lightTableStyle);
     lightTableStyle.textContent += `
       html[data-theme="light"] {
-        --page-bg: #edf7ef;
+        --page-bg: #eff6ff;
         --surface: #ffffff;
-        --surface-soft: #e4f2e7;
-        --surface-muted: #d5ead9;
-        --border: #94b59b;
-        --ink: #0f261c;
+        --surface-soft: #fef9c3;
+        --surface-muted: #fde68a;
+        --border: #93c5fd;
+        --ink: #0f172a;
         --ink: #000000;
-        --muted: #254537;
-        --sap-green: #2f7d32;
-        --sap-green-dark: #256628;
-        --sap-green-light: #dfeee3;
+        --muted: #1e3a8a;
+        --sap-green: #1d4ed8;
+        --sap-green-dark: #1e3a8a;
+        --sap-green-light: #bfdbfe;
       }
       html[data-theme="light"] body,
       html[data-theme="light"] .app-shell {
@@ -178,7 +178,7 @@ function applyTheme(theme) {
         color: var(--ink) !important;
       }
       html[data-theme="light"] .topbar {
-        background: #a1d4a1 !important;
+        background: #1d4ed8 !important;
       }
       html[data-theme="light"] .brand,
       html[data-theme="light"] h1,
@@ -191,12 +191,12 @@ function applyTheme(theme) {
         color: var(--ink) !important;
       }
       html[data-theme="light"] .hero {
-        background: linear-gradient(135deg, #2f7d32, #75a943) !important;
+        background: linear-gradient(135deg, #1d4ed8, #facc15) !important;
       }
       html[data-theme="light"] input,
       html[data-theme="light"] select,
       html[data-theme="light"] textarea {
-        background: #b0dfba !important;
+        background: #fef9c3 !important;
         color: var(--ink) !important;
         border-color: var(--border) !important;
       }

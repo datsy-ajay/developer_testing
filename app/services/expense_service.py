@@ -1,7 +1,10 @@
+import logging
 from typing import Any
 
 from app.database.connection import get_connection
 from app.models.expense import Expense, MOCK_CATEGORIES, MOCK_PEOPLE
+
+logger = logging.getLogger(__name__)
 
 
 MOCK_EXPENSES = (
@@ -23,6 +26,7 @@ def _expense_from_row(row: Any) -> Expense:
 
 
 def create_expense(data: dict[str, Any], database_path: str | None = None) -> Expense:
+    logger.info(f"Creating expense with title: {data['title']}, amount: {data['amount']}, category: {data['category']}")
     with get_connection(database_path) as connection:
         cursor = connection.execute(
             "INSERT INTO expenses (title, amount, category, date, description, person) "
@@ -32,10 +36,13 @@ def create_expense(data: dict[str, Any], database_path: str | None = None) -> Ex
         expense_id = cursor.fetchone()["id"]
         connection.commit()
         row = connection.execute("SELECT * FROM expenses WHERE id = ?", (expense_id,)).fetchone()
-    return _expense_from_row(row)
+    expense = _expense_from_row(row)
+    logger.info(f"Expense created successfully with ID: {expense_id}")
+    return expense
 
 
 def list_expenses(title=None, category=None, start_date=None, end_date=None, person=None, database_path=None) -> list[Expense]:
+    logger.debug(f"Listing expenses with filters - title: {title}, category: {category}, person: {person}, start_date: {start_date}, end_date: {end_date}")
     clauses, parameters = [], []
     for field, value in (("title", title), ("category", category), ("person", person)):
         if value:
@@ -48,37 +55,61 @@ def list_expenses(title=None, category=None, start_date=None, end_date=None, per
     query = "SELECT * FROM expenses" + ((" WHERE " + " AND ".join(clauses)) if clauses else "") + " ORDER BY date DESC, id DESC"
     with get_connection(database_path) as connection:
         rows = connection.execute(query, parameters).fetchall()
-    return [_expense_from_row(row) for row in rows]
+    expenses = [_expense_from_row(row) for row in rows]
+    logger.debug(f"Retrieved {len(expenses)} expenses")
+    return expenses
 
 
 def get_expense(expense_id, database_path=None):
+    logger.debug(f"Fetching expense with ID: {expense_id}")
     with get_connection(database_path) as connection:
         row = connection.execute("SELECT * FROM expenses WHERE id = ?", (expense_id,)).fetchone()
-    return _expense_from_row(row) if row else None
+    expense = _expense_from_row(row) if row else None
+    if expense:
+        logger.debug(f"Expense found: {expense_id}")
+    else:
+        logger.warning(f"Expense not found with ID: {expense_id}")
+    return expense
 
 
 def update_expense(expense_id, data, database_path=None):
+    logger.info(f"Updating expense ID: {expense_id} with data: {data}")
     fields = [field for field in ("title", "amount", "category", "date", "description", "person") if field in data]
     if not fields:
+        logger.debug(f"No fields to update for expense ID: {expense_id}")
         return get_expense(expense_id, database_path)
     values = [data[field] for field in fields] + [expense_id]
     with get_connection(database_path) as connection:
         cursor = connection.execute(f"UPDATE expenses SET {', '.join(f'{field} = ?' for field in fields)} WHERE id = ?", values)
         connection.commit()
-    return get_expense(expense_id, database_path) if cursor.rowcount else None
+    if cursor.rowcount:
+        logger.info(f"Expense ID: {expense_id} updated successfully")
+        return get_expense(expense_id, database_path)
+    else:
+        logger.warning(f"Failed to update expense ID: {expense_id} - expense not found")
+        return None
 
 
 def delete_expense(expense_id, database_path=None):
+    logger.info(f"Deleting expense ID: {expense_id}")
     with get_connection(database_path) as connection:
         cursor = connection.execute("DELETE FROM expenses WHERE id = ?", (expense_id,)); connection.commit()
+    if cursor.rowcount > 0:
+        logger.info(f"Expense ID: {expense_id} deleted successfully")
+    else:
+        logger.warning(f"Failed to delete expense ID: {expense_id} - expense not found")
     return cursor.rowcount > 0
 
 
 def total_expenses(expenses=None, database_path=None):
     if expenses is not None:
-        return round(sum(item.amount for item in expenses), 2)
+        total = round(sum(item.amount for item in expenses), 2)
+        logger.debug(f"Calculated total for {len(expenses)} expenses: {total}")
+        return total
     with get_connection(database_path) as connection:
-        return round(float(connection.execute("SELECT COALESCE(SUM(amount), 0) FROM expenses").fetchone()[0]), 2)
+        total = round(float(connection.execute("SELECT COALESCE(SUM(amount), 0) FROM expenses").fetchone()[0]), 2)
+    logger.debug(f"Database total expenses: {total}")
+    return total
 
 
 def _category_label(value: str) -> str:
@@ -89,6 +120,7 @@ def _category_label(value: str) -> str:
 
 
 def category_summary(start_date=None, end_date=None, person=None, database_path=None):
+    logger.debug(f"Generating category summary - person: {person}, start_date: {start_date}, end_date: {end_date}")
     clauses, parameters = [], []
     if start_date:
         clauses.append("date >= ?")
@@ -109,13 +141,16 @@ def category_summary(start_date=None, end_date=None, person=None, database_path=
         bucket = grouped.setdefault(label, {"category": label, "total": 0.0, "count": 0})
         bucket["total"] += float(row["amount"])
         bucket["count"] += 1
-    return [
+    result = [
         {"category": item["category"], "total": round(item["total"], 2), "count": item["count"]}
         for item in sorted(grouped.values(), key=lambda item: item["category"].lower())
     ]
+    logger.debug(f"Category summary generated with {len(result)} categories")
+    return result
 
 
 def person_summary(start_date=None, end_date=None, database_path=None):
+    logger.debug(f"Generating person summary - start_date: {start_date}, end_date: {end_date}")
     clauses, parameters = [], []
     if start_date:
         clauses.append("date >= ?")
@@ -127,7 +162,9 @@ def person_summary(start_date=None, end_date=None, database_path=None):
     query = "SELECT person, ROUND(SUM(amount), 2) AS total, COUNT(*) AS count FROM expenses" + where + " GROUP BY person ORDER BY person"
     with get_connection(database_path) as connection:
         rows = connection.execute(query, parameters).fetchall()
-    return [{"person": row["person"], "total": float(row["total"]), "count": row["count"]} for row in rows]
+    result = [{"person": row["person"], "total": float(row["total"]), "count": row["count"]} for row in rows]
+    logger.debug(f"Person summary generated for {len(result)} people")
+    return result
 
 def seed_mock_expenses(database_path=None) -> list[Expense]:
     """Insert the sample expenses once and return the seeded records.
@@ -135,6 +172,7 @@ def seed_mock_expenses(database_path=None) -> list[Expense]:
     Ajay and Giri are deliberately separate people; the seed data also covers
     every configured person and category.
     """
+    logger.info("Seeding mock expenses into database")
     seeded = []
     with get_connection(database_path) as connection:
         for data in MOCK_EXPENSES:
@@ -150,6 +188,10 @@ def seed_mock_expenses(database_path=None) -> list[Expense]:
                 )
                 expense_id = cursor.fetchone()["id"]
                 row = connection.execute("SELECT * FROM expenses WHERE id = ?", (expense_id,)).fetchone()
+                logger.debug(f"Inserted mock expense: {data['title']} (ID: {expense_id})")
+            else:
+                logger.debug(f"Mock expense already exists: {data['title']}")
             seeded.append(_expense_from_row(row))
         connection.commit()
+    logger.info(f"Mock expenses seeding completed. Total seeded: {len(seeded)}")
     return seeded

@@ -64,6 +64,11 @@ html[data-theme="dark"] .confirm-actions .confirm-cancel { background:#334155; b
 .footer p { margin:0; font-size:.9rem; }
 .footer-help-btn { color:#f4f8ef; background:transparent; border:1px solid #facc15; padding:8px 14px; min-height:auto; font-size:.9rem; }
 .footer-help-btn:hover { background:#facc15; color:#1e3a8a; }
+.footer-links { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+.footer-link { color:#f4f8ef; text-decoration:none; font-weight:600; font-size:.9rem; border:1px solid #facc15; padding:8px 14px; border-radius:10px; transition:all 0.3s ease; }
+.footer-link:hover { background:#facc15; color:#1e3a8a; }
+html[data-theme="dark"] .footer-link { color:#fef9c3; border-color:#fde68a; }
+html[data-theme="dark"] .footer-link:hover { background:#fde68a; color:#0d3a9f; }
 html[data-theme="dark"] .footer { background:#0d3a9f; border-top-color:#fde68a; }
 html[data-theme="dark"] .footer p { color:#fef9c3; }
 html[data-theme="dark"] .footer-help-btn { color:#fef9c3; border-color:#fde68a; }
